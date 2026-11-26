@@ -83,8 +83,6 @@
         
         <!-- Search & Category Filter Buttons -->
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-100 flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 mb-8">
-            
-            <!-- Category Buttons -->
             <div class="flex flex-wrap gap-2" id="category-buttons">
                 <button type="button" id="btn-all" onclick="setCategory('all')" 
                     class="px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 text-white shadow-sm cursor-pointer transition">
@@ -100,7 +98,6 @@
                 </button>
             </div>
 
-            <!-- Search Input -->
             <div class="w-full md:w-72 relative">
                 <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="സാധനങ്ങൾ തിരയുക..." 
                     class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-emerald-50/40">
@@ -117,9 +114,7 @@
         </div>
 
         <!-- Products Grid -->
-        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            <!-- Products will load here -->
-        </div>
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
 
     </main>
 
@@ -162,18 +157,13 @@
             </div>
 
             <div class="p-5 space-y-5">
-                <!-- Cart Items List -->
-                <div id="cart-items-container" class="space-y-3">
-                    <!-- Selected items appear here -->
-                </div>
+                <div id="cart-items-container" class="space-y-3"></div>
 
-                <!-- Total Price -->
                 <div id="cart-summary-box" class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex justify-between items-center">
                     <span class="font-bold text-emerald-900">ആകെ നൽകേണ്ട തുക:</span>
                     <span class="text-xl font-extrabold text-emerald-700">₹<span id="modal-total">0</span></span>
                 </div>
 
-                <!-- Customer Details Form -->
                 <div id="checkout-form" class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">നിങ്ങളുടെ പേര് *</label>
@@ -190,7 +180,6 @@
                         <textarea id="cust-address" rows="2" placeholder="വീട്ടുപേര്, ചിറ്റാണിമുക്ക് / മണക്കാല..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
                     </div>
 
-                    <!-- Payment Method Selection -->
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-2">പേയ്‌മെന്റ് രീതി തിരഞ്ഞെടുക്കുക *</label>
                         <div class="grid grid-cols-2 gap-3">
@@ -205,7 +194,6 @@
                         </div>
                     </div>
 
-                    <!-- Google Pay / UPI Box -->
                     <div id="upi-details-box" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-3">
                         <p class="text-xs font-bold text-sky-900">Google Pay നമ്പർ വഴി പണമടയ്ക്കാൻ:</p>
                         <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-sky-200">
@@ -236,6 +224,8 @@
         const SHOP_GPAY_NUMBER = "9495536862";
         const SHOP_UPI_ID = "9495536862@okicici";
 
+        // ഇവിടെയാണ് ഓരോ സാധനത്തിന്റെയും സ്റ്റോക്ക് (stock) നൽകേണ്ടത്.
+        // സ്റ്റോക്ക് തീർന്നാൽ stock: 0 എന്ന് മാറ്റിയാൽ മതി!
         const products = [
             { 
                 id: 1, 
@@ -243,6 +233,7 @@
                 category: "vegetables", 
                 price: 60, 
                 unit: "1 Kg", 
+                stock: 8,  // 8 എണ്ണം / Kg സ്റ്റോക്ക് ഉണ്ട്
                 image: "https://images.unsplash.com/photo-1628773822503-930a7eaecf80?auto=format&fit=crop&w=500&q=80", 
                 desc: "വിഷരഹിതമായി കൃഷി ചെയ്ത പച്ച പാവയ്ക്ക" 
             },
@@ -252,6 +243,7 @@
                 category: "vegetables", 
                 price: 45, 
                 unit: "1 Kg", 
+                stock: 10, 
                 image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=500&q=80", 
                 desc: "നല്ല വിളവുള്ള ശുദ്ധമായ നാടൻ ചേന" 
             },
@@ -261,6 +253,7 @@
                 category: "vegetables", 
                 price: 40, 
                 unit: "1 Kg", 
+                stock: 5, 
                 image: "https://images.unsplash.com/photo-1425543103986-22abb7d7e8d2?auto=format&fit=crop&w=500&q=80", 
                 desc: "പുതിയതും ഇളയതുമായ നാടൻ വെണ്ടയ്ക്ക" 
             },
@@ -270,6 +263,7 @@
                 category: "vegetables", 
                 price: 55, 
                 unit: "1 Kg", 
+                stock: 0, // ഉദാഹരണത്തിന് ഇത് 0 ആക്കിയിട്ടുണ്ട് (Out of Stock എന്ന് കാണിക്കും)
                 image: "https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&w=500&q=80", 
                 desc: "തോട്ടത്തിൽ നിന്നും നേരിട്ട് പറിച്ചെടുത്തത്" 
             },
@@ -279,6 +273,7 @@
                 category: "vegetables", 
                 price: 25, 
                 unit: "1 കെട്ട്", 
+                stock: 15, 
                 image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=500&q=80", 
                 desc: "ജൈവവളം ഉപയോഗിച്ച് വളർത്തിയ ചീര" 
             },
@@ -288,6 +283,7 @@
                 category: "vegetables", 
                 price: 45, 
                 unit: "1 Kg", 
+                stock: 6, 
                 image: "https://images.unsplash.com/photo-1615484477778-ca3b77940c25?auto=format&fit=crop&w=500&q=80", 
                 desc: "നാടൻ വഴുതനങ്ങ" 
             },
@@ -297,6 +293,7 @@
                 category: "homemade", 
                 price: 120, 
                 unit: "250g ഭരണി", 
+                stock: 12, 
                 image: "https://images.unsplash.com/photo-1589135233689-d53804224b60?auto=format&fit=crop&w=500&q=80", 
                 desc: "നല്ലെണ്ണയിൽ തയ്യാറാക്കിയ തനത് നാടൻ അച്ചാർ" 
             },
@@ -306,6 +303,7 @@
                 category: "homemade", 
                 price: 240, 
                 unit: "1 Litre", 
+                stock: 7, 
                 image: "https://images.unsplash.com/photo-1620706857370-e1b9770e8bb1?auto=format&fit=crop&w=500&q=80", 
                 desc: "ഉണക്കക്കൊപ്ര ആട്ടിയെടുത്ത ശുദ്ധമായ വെളിച്ചെണ്ണ" 
             },
@@ -315,6 +313,7 @@
                 category: "homemade", 
                 price: 90, 
                 unit: "500g പാക്കറ്റ്", 
+                stock: 10, 
                 image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80", 
                 desc: "വറുത്ത തേങ്ങയും അരിപ്പൊടിയും ചേർത്തത്" 
             },
@@ -324,6 +323,7 @@
                 category: "homemade", 
                 price: 140, 
                 unit: "250g പാക്കറ്റ്", 
+                stock: 9, 
                 image: "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=500&q=80", 
                 desc: "ശുദ്ധമായ വെളിച്ചെണ്ണയിൽ വറുത്തത്" 
             },
@@ -333,6 +333,7 @@
                 category: "homemade", 
                 price: 350, 
                 unit: "250ml", 
+                stock: 4, 
                 image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=500&q=80", 
                 desc: "മായം ചേർക്കാത്ത ശുദ്ധമായ തേൻ" 
             },
@@ -342,6 +343,7 @@
                 category: "homemade", 
                 price: 160, 
                 unit: "500g", 
+                stock: 6, 
                 image: "https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=500&q=80", 
                 desc: "ശർക്കരയും നെയ്യും ചേർത്ത് വീട്ടിലുണ്ടാക്കിയത്" 
             }
@@ -401,19 +403,31 @@
 
             filtered.forEach(product => {
                 const qty = cart[product.id] || 0;
+                const isOutOfStock = product.stock <= 0;
                 const badgeText = product.category === "vegetables" ? "നാടൻ പച്ചക്കറി" : "വീട്ടിലുണ്ടാക്കിയത്";
                 const badgeColor = product.category === "vegetables" ? "bg-emerald-100/95 text-emerald-900" : "bg-amber-100/95 text-amber-900";
 
                 const card = document.createElement("div");
-                card.className = "bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-xs card-hover transition duration-200 flex flex-col justify-between";
+                card.className = `bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-xs card-hover transition duration-200 flex flex-col justify-between ${isOutOfStock ? 'opacity-80' : ''}`;
                 
                 card.innerHTML = `
                     <div>
                         <div class="relative h-44 w-full bg-emerald-50 overflow-hidden">
-                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover ${isOutOfStock ? 'grayscale' : ''}">
                             <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs backdrop-blur-xs ${badgeColor}">
                                 ${badgeText}
                             </span>
+                            ${isOutOfStock ? `
+                                <div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center">
+                                    <span class="bg-red-600 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-md tracking-wide">
+                                        🚫 Out of Stock (സ്റ്റോക്ക് തീർന്നു)
+                                    </span>
+                                </div>
+                            ` : `
+                                <span class="absolute bottom-2.5 left-2.5 bg-white/95 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-xs border border-emerald-200">
+                                    ബാക്കി സ്റ്റോക്ക്: ${product.stock}
+                                </span>
+                            `}
                         </div>
                         <div class="p-4 pb-2">
                             <h4 class="font-bold text-slate-900 text-base mb-1">${product.name}</h4>
@@ -426,7 +440,11 @@
                             <span class="text-xs font-medium text-slate-500 block">${product.unit}</span>
                         </div>
                         
-                        ${qty === 0 ? `
+                        ${isOutOfStock ? `
+                            <span class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                                സ്റ്റോക്ക് തീർന്നു
+                            </span>
+                        ` : (qty === 0 ? `
                             <button type="button" onclick="updateQty(${product.id}, 1)" 
                                 class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs cursor-pointer transition">
                                 + ചേർക്കുക
@@ -437,7 +455,7 @@
                                 <span class="font-bold text-sm text-emerald-950 px-1">${qty}</span>
                                 <button type="button" onclick="updateQty(${product.id}, 1)" class="w-6 h-6 bg-emerald-600 rounded-lg text-white font-bold shadow-2xs cursor-pointer">+</button>
                             </div>
-                        `}
+                        `)}
                     </div>
                 `;
                 grid.appendChild(card);
@@ -445,8 +463,17 @@
         }
 
         function updateQty(productId, change) {
+            const prod = products.find(p => p.id == productId);
+            if (!prod || prod.stock <= 0) return;
+
             const current = cart[productId] || 0;
             const next = current + change;
+
+            if (next > prod.stock) {
+                alert(`ക്ഷമിക്കണം! "${prod.name}" ആകെ ${prod.stock} എണ്ണം മാത്രമേ സ്റ്റോക്കുള്ളൂ.`);
+                return;
+            }
+
             if (next <= 0) {
                 delete cart[productId];
             } else {
@@ -563,34 +590,21 @@
                 const qty = cart[id];
                 const sub = prod.price * qty;
                 total += sub;
-                itemsText += `${index + 1}. ${prod.name} (${prod.unit}) x ${qty} = ₹${sub}
-`;
+                itemsText += `${index + 1}. ${prod.name} (${prod.unit}) x ${qty} = ₹${sub}\n`;
             });
 
-            const message = `*🌿 ദളവ നഗർ നാട്ടുവിപണി - പുതിയ ഓർഡർ*
-` +
-                            `📍 ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ
-` +
-                            `🕒 ഞായറാഴ്ച വൈകിട്ട് 4:00 - 6:00 വരെ
-` +
-                            `----------------------------------
-` +
-                            `*ഓർഡർ ചെയ്ത സാധനങ്ങൾ:*
-${itemsText}` +
-                            `----------------------------------
-` +
-                            `*ആകെ തുക: ₹${total}*
-` +
-                            `*പേയ്‌മെന്റ് രീതി:* ${payment}
-` +
-                            `----------------------------------
-` +
-                            `*കസ്റ്റമർ വിവരങ്ങൾ:*
-` +
-                            `പേര്: ${name}
-` +
-                            `ഫോൺ: ${phone}
-` +
+            const message = `*🌿 ദളവ നഗർ നാട്ടുവിപണി - പുതിയ ഓർഡർ*\n` +
+                            `📍 ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ\n` +
+                            `🕒 ഞായറാഴ്ച വൈകിട്ട് 4:00 - 6:00 വരെ\n` +
+                            `----------------------------------\n` +
+                            `*ഓർഡർ ചെയ്ത സാധനങ്ങൾ:*\n${itemsText}` +
+                            `----------------------------------\n` +
+                            `*ആകെ തുക: ₹${total}*\n` +
+                            `*പേയ്‌മെന്റ് രീതി:* ${payment}\n` +
+                            `----------------------------------\n` +
+                            `*കസ്റ്റമർ വിവരങ്ങൾ:*\n` +
+                            `പേര്: ${name}\n` +
+                            `ഫോൺ: ${phone}\n` +
                             `വിലാസം: ${address}`;
 
             const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
