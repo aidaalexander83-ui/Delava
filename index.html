@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ദളവ നഗർ നാട്ടുവിപണി | ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ</title>
+    <title>ദളവ നഗർ നാട്ടുവിപണി | ദളവാ, മണക്കാല, അടൂർ</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -25,7 +25,7 @@
 
     <!-- Top Notice Bar -->
     <div class="bg-emerald-600 text-white text-xs sm:text-sm py-2.5 px-4 text-center font-medium shadow-sm">
-        📍 സ്ഥലം: ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ &nbsp;|&nbsp; 🕒 സമയം: എല്ലാ ഞായറാഴ്ചയും വൈകിട്ട് 4:00 മുതൽ 6:00 വരെ
+        📍 സ്ഥലം: ദളവാ, മണക്കാല, അടൂർ &nbsp;|&nbsp; 🕒 സമയം: എല്ലാ ഞായറാഴ്ചയും വൈകിട്ട് 4:00 മുതൽ 6:00 വരെ
     </div>
 
     <!-- Header -->
@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-2xl font-extrabold text-emerald-800 tracking-tight">ദളവ നഗർ നാട്ടുവിപണി</h1>
-                    <p class="text-xs text-emerald-600 font-medium">ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ</p>
+                    <p class="text-xs text-emerald-600 font-medium">ദളവാ, മണക്കാല, അടൂർ</p>
                 </div>
             </div>
             <button type="button" onclick="openCartModal()" class="relative bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 shadow-md transition cursor-pointer">
@@ -62,7 +62,7 @@
                 </p>
                 <div class="flex flex-wrap justify-center md:justify-start gap-3 pt-1">
                     <div class="bg-white/90 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-900 shadow-sm">
-                        📍 ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ
+                        📍 ദളവാ, മണക്കാല, അടൂർ
                     </div>
                     <div class="bg-amber-100/90 border border-amber-200 px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-950 shadow-sm">
                         ⏰ ഞായറാഴ്ച വൈകിട്ട് 4:00 - 6:00 വരെ
@@ -124,7 +124,7 @@
             <div class="inline-flex items-center gap-2 text-xl font-extrabold text-emerald-900">
                 <span>🌿 ദളവ നഗർ നാട്ടുവിപണി</span>
             </div>
-            <p class="text-sm font-medium text-slate-600">സ്ഥലം: ചിറ്റാണിമുക്ക്, മണക്കാല, അടൂർ</p>
+            <p class="text-sm font-medium text-slate-600">സ്ഥലം: ദളവാ, മണക്കാല, അടൂർ</p>
             <p class="text-sm font-bold text-emerald-700">പ്രവർത്തന സമയം: എല്ലാ ഞായറാഴ്ചയും വൈകിട്ട് 4:00 മുതൽ 6:00 വരെ</p>
             <div class="pt-2">
                 <span class="inline-block bg-white border border-emerald-200 text-emerald-900 font-bold text-sm px-4 py-1.5 rounded-full shadow-sm">
@@ -177,7 +177,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">വിലാസം / ഡെലിവറി സ്ഥലം *</label>
-                        <textarea id="cust-address" rows="2" placeholder="വീട്ടുപേര്, ചിറ്റാണിമുക്ക് / മണക്കാല..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                        <textarea id="cust-address" rows="2" placeholder="വീട്ടുപേര്, ദളവാ / മണക്കാല..." class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
                     </div>
 
                     <div>
@@ -196,28 +196,10 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
+    <script>
         const SHOP_WHATSAPP_NUMBER = "919495536862";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyAXxMIEhK7rhQ-bgs-oWTdpXX7vDUwWL6o",
-            authDomain: "dalavanagar.firebaseapp.com",
-            databaseURL: "https://dalavanagar-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "dalavanagar",
-            storageBucket: "dalavanagar.firebasestorage.app",
-            messagingSenderId: "1047606090893",
-            appId: "1:1047606090893:web:10fed2f9d8c83ef1c916c4",
-            measurementId: "G-MJG621LP39"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const stockRef = ref(db, "dalava_stocks");
-
-        // ഇവിടെയാണ് ഓരോ സാധനത്തിന്റെയും പ്രാരംഭ സ്റ്റോക്ക് (stock) നൽകേണ്ടത്.
+        // ഇവിടെയാണ് ഓരോ സാധനത്തിന്റെയും സ്റ്റോക്ക് (stock) നൽകേണ്ടത്.
         // സ്റ്റോക്ക് തീർന്നാൽ stock: 0 എന്ന് മാറ്റിയാൽ മതി!
         const products = [
             { 
@@ -345,25 +327,9 @@
         let currentCategory = "all";
         let searchQuery = "";
         let cart = {};
+        window.firebaseSaveStock = null;
 
-        onValue(stockRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                products.forEach(p => {
-                    if (data[p.id] !== undefined) {
-                        p.stock = Math.max(0, Number(data[p.id]));
-                    }
-                });
-            } else {
-                const initialMap = {};
-                products.forEach(p => initialMap[p.id] = p.stock);
-                set(stockRef, initialMap);
-            }
-            renderProducts();
-            updateCartUI();
-        });
-
-        window.setCategory = function(category) {
+        function setCategory(category) {
             currentCategory = category;
 
             const buttons = {
@@ -376,4 +342,298 @@
                 if (key === category) {
                     buttons[key].className = "px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 text-white shadow-sm cursor-pointer transition";
                 } else {
-                    buttons[key].class
+                    buttons[key].className = "px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer transition";
+                }
+            });
+
+            const titleEl = document.getElementById("section-title");
+            if (category === "all") titleEl.innerText = "എല്ലാ ഉൽപ്പന്നങ്ങളും";
+            if (category === "vegetables") titleEl.innerText = "🥬 നാടൻ പച്ചക്കറികൾ";
+            if (category === "homemade") titleEl.innerText = "🍯 വീട്ടിലുണ്ടാക്കിയ വിഭവങ്ങൾ";
+
+            renderProducts();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById("products-grid");
+            const countLabel = document.getElementById("item-count-label");
+            grid.innerHTML = "";
+
+            const filtered = products.filter(item => {
+                const matchCat = (currentCategory === "all") || (item.category === currentCategory);
+                const matchSearch = item.name.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            countLabel.innerText = `${filtered.length} ഇനങ്ങൾ`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-emerald-100 text-gray-500">തിരഞ്ഞ സാധനങ്ങൾ ലഭ്യമല്ല.</div>`;
+                return;
+            }
+
+            filtered.forEach(product => {
+                const qty = cart[product.id] || 0;
+                const isOutOfStock = product.stock <= 0;
+                const badgeText = product.category === "vegetables" ? "നാടൻ പച്ചക്കറി" : "വീട്ടിലുണ്ടാക്കിയത്";
+                const badgeColor = product.category === "vegetables" ? "bg-emerald-100/95 text-emerald-900" : "bg-amber-100/95 text-amber-900";
+
+                const card = document.createElement("div");
+                card.className = `bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-xs card-hover transition duration-200 flex flex-col justify-between ${isOutOfStock ? 'opacity-80' : ''}`;
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-44 w-full bg-emerald-50 overflow-hidden">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover ${isOutOfStock ? 'grayscale' : ''}">
+                            <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs backdrop-blur-xs ${badgeColor}">
+                                ${badgeText}
+                            </span>
+                            ${isOutOfStock ? `
+                                <div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center">
+                                    <span class="bg-red-600 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-md tracking-wide">
+                                        🚫 Out of Stock (സ്റ്റോക്ക് തീർന്നു)
+                                    </span>
+                                </div>
+                            ` : `
+                                <span class="absolute bottom-2.5 left-2.5 bg-white/95 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-xs border border-emerald-200">
+                                    ബാക്കി സ്റ്റോക്ക്: ${product.stock}
+                                </span>
+                            `}
+                        </div>
+                        <div class="p-4 pb-2">
+                            <h4 class="font-bold text-slate-900 text-base mb-1">${product.name}</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2">${product.desc}</p>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-3 mt-2 border-t border-emerald-50 flex items-center justify-between">
+                        <div>
+                            <span class="text-lg font-extrabold text-emerald-700">₹${product.price}</span>
+                            <span class="text-xs font-medium text-slate-500 block">${product.unit}</span>
+                        </div>
+                        
+                        ${isOutOfStock ? `
+                            <span class="bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                                സ്റ്റോക്ക് തീർന്നു
+                            </span>
+                        ` : (qty === 0 ? `
+                            <button type="button" onclick="updateQty(${product.id}, 1)" 
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-xs cursor-pointer transition">
+                                + ചേർക്കുക
+                            </button>
+                        ` : `
+                            <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-2 py-1">
+                                <button type="button" onclick="updateQty(${product.id}, -1)" class="w-6 h-6 bg-white rounded-lg text-emerald-800 font-bold shadow-2xs cursor-pointer">-</button>
+                                <span class="font-bold text-sm text-emerald-950 px-1">${qty}</span>
+                                <button type="button" onclick="updateQty(${product.id}, 1)" class="w-6 h-6 bg-emerald-600 rounded-lg text-white font-bold shadow-2xs cursor-pointer">+</button>
+                            </div>
+                        `)}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateQty(productId, change) {
+            const prod = products.find(p => p.id == productId);
+            if (!prod || prod.stock <= 0) return;
+
+            const current = cart[productId] || 0;
+            const next = current + change;
+
+            if (next > prod.stock) {
+                alert(`ക്ഷമിക്കണം! "${prod.name}" ആകെ ${prod.stock} എണ്ണം മാത്രമേ സ്റ്റോക്കുള്ളൂ.`);
+                return;
+            }
+
+            if (next <= 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = next;
+            }
+            renderProducts();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            Object.keys(cart).forEach(id => {
+                const prod = products.find(p => p.id == id);
+                if (prod) {
+                    totalItems += cart[id];
+                    totalPrice += prod.price * cart[id];
+                }
+            });
+
+            document.getElementById("cart-badge").innerText = totalItems;
+            document.getElementById("bar-count").innerText = totalItems;
+            document.getElementById("bar-total").innerText = totalPrice;
+            document.getElementById("modal-total").innerText = totalPrice;
+
+            const bottomBar = document.getElementById("bottom-cart-bar");
+            if (totalItems > 0) {
+                bottomBar.classList.remove("hidden");
+            } else {
+                bottomBar.classList.add("hidden");
+            }
+        }
+
+        function openCartModal() {
+            const container = document.getElementById("cart-items-container");
+            const form = document.getElementById("checkout-form");
+            const summaryBox = document.getElementById("cart-summary-box");
+            container.innerHTML = "";
+
+            const ids = Object.keys(cart);
+            if (ids.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500 py-8 text-sm">നിങ്ങളുടെ കാർട്ടിൽ സാധനങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</p>`;
+                form.classList.add("hidden");
+                summaryBox.classList.add("hidden");
+            } else {
+                form.classList.remove("hidden");
+                summaryBox.classList.remove("hidden");
+                ids.forEach(id => {
+                    const prod = products.find(p => p.id == id);
+                    const qty = cart[id];
+                    const itemRow = document.createElement("div");
+                    itemRow.className = "flex justify-between items-center bg-emerald-50/50 p-3 rounded-xl border border-emerald-100";
+                    itemRow.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <img src="${prod.image}" alt="${prod.name}" class="w-12 h-12 rounded-lg object-cover border border-emerald-100">
+                            <div>
+                                <p class="font-bold text-sm text-slate-800">${prod.name}</p>
+                                <p class="text-xs text-slate-500">₹${prod.price} x ${qty} (${prod.unit})</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-emerald-700 mr-1">₹${prod.price * qty}</span>
+                            <button type="button" onclick="updateQty(${prod.id}, -1); openCartModal();" class="w-6 h-6 bg-white border border-emerald-200 rounded-lg font-bold text-xs cursor-pointer">-</button>
+                            <span class="text-xs font-bold">${qty}</span>
+                            <button type="button" onclick="updateQty(${prod.id}, 1); openCartModal();" class="w-6 h-6 bg-emerald-600 text-white rounded-lg font-bold text-xs cursor-pointer">+</button>
+                        </div>
+                    `;
+                    container.appendChild(itemRow);
+                });
+            }
+
+            document.getElementById("cart-modal").classList.remove("hidden");
+        }
+
+        function closeCartModal() {
+            document.getElementById("cart-modal").classList.add("hidden");
+        }
+
+        function sendWhatsAppOrder() {
+            const name = document.getElementById("cust-name").value.trim();
+            const phone = document.getElementById("cust-phone").value.trim();
+            const address = document.getElementById("cust-address").value.trim();
+            const payment = document.querySelector('input[name="payment_method"]:checked').value;
+
+            if (!name || !phone || !address) {
+                alert("ദയവായി നിങ്ങളുടെ പേര്, ഫോൺ നമ്പർ, വിലാസം എന്നിവ നൽകുക.");
+                return;
+            }
+
+            const cartIds = Object.keys(cart);
+            if (cartIds.length === 0) return;
+
+            let itemsText = "";
+            let total = 0;
+            const updatedStockMap = {};
+            products.forEach(p => updatedStockMap[p.id] = p.stock);
+
+            cartIds.forEach((id, index) => {
+                const prod = products.find(p => p.id == id);
+                if (!prod) return;
+                const qty = cart[id];
+                const sub = prod.price * qty;
+                total += sub;
+                itemsText += `${index + 1}. ${prod.name} (${prod.unit}) x ${qty} = ₹${sub}\n`;
+
+                updatedStockMap[prod.id] = Math.max(0, prod.stock - qty);
+            });
+
+            if (window.firebaseSaveStock) {
+                window.firebaseSaveStock(updatedStockMap);
+            }
+
+            cart = {};
+            updateCartUI();
+            renderProducts();
+            closeCartModal();
+
+            const message = `*🌿 ദളവ നഗർ നാട്ടുവിപണി - പുതിയ ഓർഡർ*\n` +
+                            `📍 ദളവാ, മണക്കാല, അടൂർ\n` +
+                            `🕒 ഞായറാഴ്ച വൈകിട്ട് 4:00 - 6:00 വരെ\n` +
+                            `----------------------------------\n` +
+                            `*ഓർഡർ ചെയ്ത സാധനങ്ങൾ:*\n${itemsText}` +
+                            `----------------------------------\n` +
+                            `*ആകെ തുക: ₹${total}*\n` +
+                            `*പേയ്‌മെന്റ് രീതി:* ${payment}\n` +
+                            `----------------------------------\n` +
+                            `*കസ്റ്റമർ വിവരങ്ങൾ:*\n` +
+                            `പേര്: ${name}\n` +
+                            `ഫോൺ: ${phone}\n` +
+                            `വിലാസം: ${address}`;
+
+            const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, "_blank");
+        }
+
+        renderProducts();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAXxMIEhK7rhQ-bgs-oWTdpXX7vDUwWL6o",
+            authDomain: "dalavanagar.firebaseapp.com",
+            databaseURL: "https://dalavanagar-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "dalavanagar",
+            storageBucket: "dalavanagar.firebasestorage.app",
+            messagingSenderId: "1047606090893",
+            appId: "1:1047606090893:web:10fed2f9d8c83ef1c916c4",
+            measurementId: "G-MJG621LP39"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            const stockRef = ref(db, "dalava_stocks");
+
+            window.firebaseSaveStock = function(stockMap) {
+                set(stockRef, stockMap).catch(err => console.error("Firebase write error:", err));
+            };
+
+            onValue(stockRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    products.forEach(p => {
+                        if (data[p.id] !== undefined) {
+                            p.stock = Math.max(0, Number(data[p.id]));
+                        }
+                    });
+                    renderProducts();
+                    updateCartUI();
+                } else {
+                    const initialMap = {};
+                    products.forEach(p => initialMap[p.id] = p.stock);
+                    set(stockRef, initialMap).catch(() => {});
+                }
+            }, (error) => {
+                console.error("Firebase read error:", error);
+            });
+        } catch (e) {
+            console.error("Firebase init error:", e);
+        }
+    </script>
+</body>
+</html>
