@@ -188,8 +188,8 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="sendWhatsAppOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span>✅ WhatsApp വഴി ഓർഡർ അയക്കുക</span>
+                    <button type="button" id="submit-order-btn" onclick="submitOrderToSheet()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>✅ ഓർഡർ സമർപ്പിക്കുക</span>
                     </button>
                 </div>
             </div>
@@ -197,7 +197,7 @@
     </div>
 
     <script>
-        const SHOP_WHATSAPP_NUMBER = "919495536862";
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzBlcN1tgAAGlosFVCZ57v2zZ-ZGdT2xs19gAcmYheUFlHsnQJsG7dIKN4hu2iXDsiQcw/exec";
 
         // ഇവിടെയാണ് ഓരോ സാധനത്തിന്റെയും സ്റ്റോക്ക് (stock) നൽകേണ്ടത്.
         // സ്റ്റോക്ക് തീർന്നാൽ stock: 0 എന്ന് മാറ്റിയാൽ മതി!
@@ -529,11 +529,12 @@
             document.getElementById("cart-modal").classList.add("hidden");
         }
 
-        function sendWhatsAppOrder() {
+        async function submitOrderToSheet() {
             const name = document.getElementById("cust-name").value.trim();
             const phone = document.getElementById("cust-phone").value.trim();
             const address = document.getElementById("cust-address").value.trim();
             const payment = document.querySelector('input[name="payment_method"]:checked').value;
+            const submitBtn = document.getElementById("submit-order-btn");
 
             if (!name || !phone || !address) {
                 alert("ദയവായി നിങ്ങളുടെ പേര്, ഫോൺ നമ്പർ, വിലാസം എന്നിവ നൽകുക.");
@@ -543,7 +544,7 @@
             const cartIds = Object.keys(cart);
             if (cartIds.length === 0) return;
 
-            let itemsText = "";
+            let itemsList = [];
             let total = 0;
             const updatedStockMap = {};
             products.forEach(p => updatedStockMap[p.id] = p.stock);
@@ -554,36 +555,51 @@
                 const qty = cart[id];
                 const sub = prod.price * qty;
                 total += sub;
-                itemsText += `${index + 1}. ${prod.name} (${prod.unit}) x ${qty} = ₹${sub}\n`;
-
+                itemsList.push(`${index + 1}. ${prod.name} (${prod.unit}) x ${qty} = ₹${sub}`);
                 updatedStockMap[prod.id] = Math.max(0, prod.stock - qty);
             });
 
-            if (window.firebaseSaveStock) {
-                window.firebaseSaveStock(updatedStockMap);
+            const orderPayload = {
+                Date: new Date().toLocaleString("en-IN"),
+                Name: name,
+                Phone: phone,
+                Address: address,
+                Items: itemsList.join(" | "),
+                Total: `₹${total}`,
+                Payment: payment
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>⏳ ഓർഡർ രേഖപ്പെടുത്തുന്നു...</span>`;
+
+            try {
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(orderPayload)
+                });
+
+                if (window.firebaseSaveStock) {
+                    window.firebaseSaveStock(updatedStockMap);
+                }
+
+                cart = {};
+                document.getElementById("cust-name").value = "";
+                document.getElementById("cust-phone").value = "";
+                document.getElementById("cust-address").value = "";
+                updateCartUI();
+                renderProducts();
+                closeCartModal();
+
+                alert("✅ നന്ദി! നിങ്ങളുടെ ഓർഡർ വിജയകരമായി രേഖപ്പെടുത്തിയിട്ടുണ്ട്.");
+            } catch (err) {
+                console.error("Order submit error:", err);
+                alert("❌ ഓർഡർ രേഖപ്പെടുത്തുന്നതിൽ പിശക് സംഭവിച്ചു. ദയവായി വീണ്ടും ശ്രമിക്കുക.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>✅ ഓർഡർ സമർപ്പിക്കുക</span>`;
             }
-
-            cart = {};
-            updateCartUI();
-            renderProducts();
-            closeCartModal();
-
-            const message = `*🌿 ദളവ നഗർ നാട്ടുവിപണി - പുതിയ ഓർഡർ*\n` +
-                            `📍 ദളവാ, മണക്കാല, അടൂർ\n` +
-                            `🕒 ഞായറാഴ്ച വൈകിട്ട് 4:00 - 6:00 വരെ\n` +
-                            `----------------------------------\n` +
-                            `*ഓർഡർ ചെയ്ത സാധനങ്ങൾ:*\n${itemsText}` +
-                            `----------------------------------\n` +
-                            `*ആകെ തുക: ₹${total}*\n` +
-                            `*പേയ്‌മെന്റ് രീതി:* ${payment}\n` +
-                            `----------------------------------\n` +
-                            `*കസ്റ്റമർ വിവരങ്ങൾ:*\n` +
-                            `പേര്: ${name}\n` +
-                            `ഫോൺ: ${phone}\n` +
-                            `വിലാസം: ${address}`;
-
-            const whatsappUrl = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-            window.open(whatsappUrl, "_blank");
         }
 
         renderProducts();
