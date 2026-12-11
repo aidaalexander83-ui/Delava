@@ -19,6 +19,23 @@
             transform: translateY(-4px);
             box-shadow: 0 12px 24px -8px rgba(34, 139, 84, 0.18);
         }
+        #print-area {
+            display: none;
+        }
+        @media print {
+            body > *:not(#print-area) {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                background: #ffffff;
+                color: #0f172a;
+                padding: 16px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body class="pb-24">
@@ -221,16 +238,27 @@
 
     <!-- Admin Panel Modal -->
     <div id="admin-modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
             <div class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center sticky top-0 bg-slate-900 text-white z-10">
                 <div>
-                    <h3 class="text-base sm:text-lg font-extrabold">⚙️ അഡ്മിൻ പാനൽ (ഉൽപ്പന്നങ്ങളും വെയിറ്റുകളും)</h3>
-                    <p class="text-[11px] text-slate-300">മാറ്റങ്ങൾ വരുത്തിയ ശേഷം "എല്ലാം സേവ് ചെയ്യുക" അമർത്തുക</p>
+                    <h3 class="text-base sm:text-lg font-extrabold">⚙️ അഡ്മിൻ പാനൽ</h3>
+                    <p class="text-[11px] text-slate-300">ഉൽപ്പന്നങ്ങൾ മാനേജ് ചെയ്യുക, ഓർഡറുകൾ എഡിറ്റ് & പ്രിന്റ് ചെയ്യുക</p>
                 </div>
                 <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-800 text-white hover:bg-slate-700 text-xl font-bold flex items-center justify-center cursor-pointer">&times;</button>
             </div>
 
-            <div class="p-4 sm:p-5 space-y-6">
+            <!-- Admin Tabs -->
+            <div class="px-4 sm:px-5 pt-3 bg-slate-100 border-b border-slate-200 flex gap-2">
+                <button type="button" id="tab-btn-products" onclick="switchAdminTab('products')" class="px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-white text-slate-900 border-t border-x border-slate-200 cursor-pointer">
+                    🧺 ഉൽപ്പന്നങ്ങൾ
+                </button>
+                <button type="button" id="tab-btn-orders" onclick="switchAdminTab('orders')" class="px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer">
+                    📋 ഓർഡറുകൾ (<span id="admin-orders-count">0</span>)
+                </button>
+            </div>
+
+            <!-- Tab 1: Products -->
+            <div id="admin-tab-products" class="p-4 sm:p-5 space-y-6">
                 <!-- Add New Product Box -->
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
                     <h4 class="font-extrabold text-sm text-emerald-950">➕ പുതിയ ഉൽപ്പന്നം ചേർക്കുക</h4>
@@ -279,8 +307,84 @@
                     <div id="admin-products-list" class="space-y-4"></div>
                 </div>
             </div>
+
+            <!-- Tab 2: Orders List, Edit, Status & Print -->
+            <div id="admin-tab-orders" class="hidden p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl">
+                    <div>
+                        <h4 class="font-extrabold text-sm text-emerald-950">📦 ലഭിച്ച ഓർഡറുകൾ</h4>
+                        <p class="text-xs text-emerald-700">സ്റ്റാറ്റസ് മാറ്റാം, ഓർഡർ എഡിറ്റ് ചെയ്യാം, മുഴുവൻ ലിസ്റ്റോ ഓരോ ഓർഡറോ പ്രിന്റ് ചെയ്യാം</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="order-status-filter" onchange="renderAdminOrders()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800">
+                            <option value="All">എല്ലാ സ്റ്റാറ്റസും</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                        <button type="button" onclick="printAllOrders()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm cursor-pointer">
+                            🖨️ മുഴുവൻ ലിസ്റ്റും പ്രിന്റ് ചെയ്യുക
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inline Edit Box (shown when Edit is clicked) -->
+                <div id="order-edit-panel" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h5 class="font-extrabold text-sm text-amber-950">✏️ ഓർഡർ എഡിറ്റ് ചെയ്യുക</h5>
+                        <button type="button" onclick="cancelOrderEdit()" class="text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">റദ്ദാക്കുക</button>
+                    </div>
+                    <input type="hidden" id="edit-order-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-700 block mb-1">പേര്</label>
+                            <input type="text" id="edit-order-name" class="w-full px-3 py-2 rounded-xl border bg-white text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-700 block mb-1">ഫോൺ</label>
+                            <input type="text" id="edit-order-phone" class="w-full px-3 py-2 rounded-xl border bg-white text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-700 block mb-1">സ്റ്റാറ്റസ് (Status)</label>
+                            <select id="edit-order-status" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold">
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Delivered">Delivered</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-700 block mb-1">വിലാസം</label>
+                        <input type="text" id="edit-order-address" class="w-full px-3 py-2 rounded-xl border bg-white text-sm">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-700 block mb-1">സാധനങ്ങൾ (Items)</label>
+                        <textarea id="edit-order-items" rows="2" class="w-full px-3 py-2 rounded-xl border bg-white text-sm"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-700 block mb-1">ആകെ തുക (Total)</label>
+                            <input type="text" id="edit-order-total" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-700 block mb-1">പേയ്‌മെന്റ്</label>
+                            <input type="text" id="edit-order-payment" class="w-full px-3 py-2 rounded-xl border bg-white text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" onclick="saveEditedOrder()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
+                            💾 മാറ്റങ്ങൾ സേവ് ചെയ്യുക
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-orders-list" class="space-y-3"></div>
+            </div>
         </div>
     </div>
+
+    <!-- Dedicated Print Container -->
+    <div id="print-area"></div>
 
     <script>
         const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzBlcN1tgAAGlosFVCZ57v2zZ-ZGdT2xs19gAcmYheUFlHsnQJsG7dIKN4hu2iXDsiQcw/exec";
@@ -456,12 +560,13 @@
         ];
 
         let products = JSON.parse(JSON.stringify(defaultProducts));
+        let ordersList = [];
         let currentCategory = "all";
         let searchQuery = "";
-        // cart entries: { key: { productId, variantId (or null), name, label, price, qty, image } }
         let cart = {};
         let activeVariantProductId = null;
         window.firebaseSaveCatalog = null;
+        window.firebaseSaveOrders = null;
 
         function setCategory(category) {
             currentCategory = category;
@@ -838,14 +943,16 @@
                 }
             });
 
-            const orderPayload = {
+            const orderRecord = {
+                id: `ord_${Date.now()}`,
                 Date: new Date().toLocaleString("en-IN"),
                 Name: name,
                 Phone: phone,
                 Address: address,
                 Items: itemsList.join(" | "),
                 Total: `₹${total}`,
-                Payment: payment
+                Payment: payment,
+                Status: "Pending"
             };
 
             submitBtn.disabled = true;
@@ -856,9 +963,13 @@
                     method: "POST",
                     mode: "no-cors",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(orderPayload)
+                    body: JSON.stringify(orderRecord)
                 });
 
+                ordersList.unshift(orderRecord);
+                if (window.firebaseSaveOrders) {
+                    window.firebaseSaveOrders(ordersList);
+                }
                 if (window.firebaseSaveCatalog) {
                     window.firebaseSaveCatalog(products);
                 }
@@ -869,6 +980,7 @@
                 document.getElementById("cust-address").value = "";
                 updateCartUI();
                 renderProducts();
+                renderAdminOrders();
                 closeCartModal();
 
                 alert("✅ നന്ദി! നിങ്ങളുടെ ഓർഡർ വിജയകരമായി രേഖപ്പെടുത്തിയിട്ടുണ്ട്.");
@@ -888,6 +1000,8 @@
             if (entered === null) return;
             if (entered === ADMIN_PASSWORD) {
                 renderAdminProducts();
+                renderAdminOrders();
+                switchAdminTab("products");
                 document.getElementById("admin-modal").classList.remove("hidden");
             } else {
                 alert("❌ പാസ്‌വേഡ് തെറ്റാണ്!");
@@ -895,7 +1009,28 @@
         }
 
         function closeAdminModal() {
+            cancelOrderEdit();
             document.getElementById("admin-modal").classList.add("hidden");
+        }
+
+        function switchAdminTab(tab) {
+            const prodTabBtn = document.getElementById("tab-btn-products");
+            const ordTabBtn = document.getElementById("tab-btn-orders");
+            const prodPanel = document.getElementById("admin-tab-products");
+            const ordPanel = document.getElementById("admin-tab-orders");
+
+            if (tab === "products") {
+                prodTabBtn.className = "px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-white text-slate-900 border-t border-x border-slate-200 cursor-pointer";
+                ordTabBtn.className = "px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer";
+                prodPanel.classList.remove("hidden");
+                ordPanel.classList.add("hidden");
+            } else {
+                ordTabBtn.className = "px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-white text-slate-900 border-t border-x border-slate-200 cursor-pointer";
+                prodTabBtn.className = "px-4 py-2 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-200 text-slate-700 hover:bg-slate-300 cursor-pointer";
+                ordPanel.classList.remove("hidden");
+                prodPanel.classList.add("hidden");
+                renderAdminOrders();
+            }
         }
 
         function toggleNewProdFields() {
@@ -1150,6 +1285,208 @@
             closeAdminModal();
         }
 
+        // ================= ORDERS: STATUS, EDIT & PRINT =================
+
+        function getStatusBadgeClass(status) {
+            if (status === "Delivered") return "bg-emerald-100 text-emerald-800 border-emerald-300";
+            if (status === "Confirmed") return "bg-blue-100 text-blue-800 border-blue-300";
+            return "bg-amber-100 text-amber-800 border-amber-300";
+        }
+
+        function renderAdminOrders() {
+            const countEl = document.getElementById("admin-orders-count");
+            if (countEl) countEl.innerText = ordersList.length;
+
+            const listEl = document.getElementById("admin-orders-list");
+            if (!listEl) return;
+
+            const filterVal = document.getElementById("order-status-filter")?.value || "All";
+            const filtered = ordersList.filter(o => filterVal === "All" || (o.Status || "Pending") === filterVal);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-500">നിലവിൽ ഓർഡറുകളൊന്നുമില്ല.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = "";
+            filtered.forEach(order => {
+                const status = order.Status || "Pending";
+                const card = document.createElement("div");
+                card.className = "border border-slate-200 rounded-2xl p-4 bg-white shadow-2xs space-y-2.5";
+                card.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-start gap-2 border-b border-slate-100 pb-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-extrabold text-sm text-slate-900">${order.Name || ""}</span>
+                                <span class="text-xs font-semibold text-slate-600">📞 ${order.Phone || ""}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getStatusBadgeClass(status)}">${status}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">🕒 ${order.Date || ""} &nbsp;|&nbsp; 💵 ${order.Payment || ""}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-base font-extrabold text-emerald-700 block">${order.Total || ""}</span>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-700 space-y-1">
+                        <p><span class="font-bold text-slate-900">വിലാസം:</span> ${order.Address || ""}</p>
+                        <p><span class="font-bold text-slate-900">സാധനങ്ങൾ:</span> ${order.Items || ""}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <label class="text-[11px] font-bold text-slate-600">Status:</label>
+                            <select onchange="quickUpdateOrderStatus('${order.id}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50">
+                                <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+                                <option value="Confirmed" ${status === "Confirmed" ? "selected" : ""}>Confirmed</option>
+                                <option value="Delivered" ${status === "Delivered" ? "selected" : ""}>Delivered</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="openEditOrder('${order.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">
+                                ✏️ Edit
+                            </button>
+                            <button type="button" onclick="printSingleOrder('${order.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">
+                                🖨️ Print
+                            </button>
+                            <button type="button" onclick="deleteOrderRecord('${order.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function quickUpdateOrderStatus(orderId, newStatus) {
+            const idx = ordersList.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+            ordersList[idx].Status = newStatus;
+            if (window.firebaseSaveOrders) {
+                window.firebaseSaveOrders(ordersList);
+            }
+            renderAdminOrders();
+        }
+
+        function openEditOrder(orderId) {
+            const order = ordersList.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById("edit-order-id").value = order.id;
+            document.getElementById("edit-order-name").value = order.Name || "";
+            document.getElementById("edit-order-phone").value = order.Phone || "";
+            document.getElementById("edit-order-status").value = order.Status || "Pending";
+            document.getElementById("edit-order-address").value = order.Address || "";
+            document.getElementById("edit-order-items").value = order.Items || "";
+            document.getElementById("edit-order-total").value = order.Total || "";
+            document.getElementById("edit-order-payment").value = order.Payment || "";
+
+            document.getElementById("order-edit-panel").classList.remove("hidden");
+            document.getElementById("order-edit-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function cancelOrderEdit() {
+            const panel = document.getElementById("order-edit-panel");
+            if (panel) panel.classList.add("hidden");
+        }
+
+        function saveEditedOrder() {
+            const id = document.getElementById("edit-order-id").value;
+            const idx = ordersList.findIndex(o => o.id === id);
+            if (idx === -1) return;
+
+            ordersList[idx] = {
+                ...ordersList[idx],
+                Name: document.getElementById("edit-order-name").value.trim(),
+                Phone: document.getElementById("edit-order-phone").value.trim(),
+                Status: document.getElementById("edit-order-status").value,
+                Address: document.getElementById("edit-order-address").value.trim(),
+                Items: document.getElementById("edit-order-items").value.trim(),
+                Total: document.getElementById("edit-order-total").value.trim(),
+                Payment: document.getElementById("edit-order-payment").value.trim()
+            };
+
+            if (window.firebaseSaveOrders) {
+                window.firebaseSaveOrders(ordersList);
+            }
+
+            cancelOrderEdit();
+            renderAdminOrders();
+            alert("✅ ഓർഡർ വിവരങ്ങൾ സേവ് ചെയ്തു!");
+        }
+
+        function deleteOrderRecord(orderId) {
+            if (!confirm("ഈ ഓർഡർ ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യണോ?")) return;
+            ordersList = ordersList.filter(o => o.id !== orderId);
+            if (window.firebaseSaveOrders) {
+                window.firebaseSaveOrders(ordersList);
+            }
+            renderAdminOrders();
+        }
+
+        function printAllOrders() {
+            const filterVal = document.getElementById("order-status-filter")?.value || "All";
+            const listToPrint = ordersList.filter(o => filterVal === "All" || (o.Status || "Pending") === filterVal);
+
+            const printArea = document.getElementById("print-area");
+            const rowsHtml = listToPrint.map((o, i) => `
+                <tr>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${i + 1}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;"><strong>${o.Name || ""}</strong><br><small>${o.Phone || ""}</small></td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${o.Address || ""}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${o.Items || ""}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;"><strong>${o.Total || ""}</strong><br><small>${o.Payment || ""}</small></td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${o.Status || "Pending"}</td>
+                </tr>
+            `).join("");
+
+            printArea.innerHTML = `
+                <h2 style="font-size:20px;font-weight:800;margin-bottom:4px;">ദളവ നഗർ നാട്ടുവിപണി - ഓർഡർ ലിസ്റ്റ്</h2>
+                <p style="font-size:12px;color:#475569;margin-bottom:14px;">ദളവാ, മണക്കാല, അടൂർ &nbsp;|&nbsp; പ്രിന്റ് ചെയ്ത സമയം: ${new Date().toLocaleString("en-IN")} &nbsp;|&nbsp; ഫിൽട്ടർ: ${filterVal}</p>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                    <thead>
+                        <tr style="background:#f1f5f9;text-align:left;">
+                            <th style="border:1px solid #cbd5e1;padding:8px;">#</th>
+                            <th style="border:1px solid #cbd5e1;padding:8px;">കസ്റ്റമർ</th>
+                            <th style="border:1px solid #cbd5e1;padding:8px;">വിലാസം</th>
+                            <th style="border:1px solid #cbd5e1;padding:8px;">സാധനങ്ങൾ</th>
+                            <th style="border:1px solid #cbd5e1;padding:8px;">തുക</th>
+                            <th style="border:1px solid #cbd5e1;padding:8px;">സ്റ്റാറ്റസ്</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            `;
+
+            window.print();
+        }
+
+        function printSingleOrder(orderId) {
+            const o = ordersList.find(item => item.id === orderId);
+            if (!o) return;
+
+            const printArea = document.getElementById("print-area");
+            printArea.innerHTML = `
+                <div style="max-width:520px;margin:0 auto;border:1px solid #cbd5e1;padding:20px;border-radius:10px;">
+                    <h2 style="font-size:20px;font-weight:800;margin-bottom:2px;">ദളവ നഗർ നാട്ടുവിപണി</h2>
+                    <p style="font-size:12px;color:#475569;margin-bottom:14px;">ദളവാ, മണക്കാല, അടൂർ &nbsp;|&nbsp; ഫോൺ: 9495536862</p>
+                    <hr style="margin-bottom:12px;">
+                    <p style="font-size:13px;margin-bottom:6px;"><strong>തീയതി:</strong> ${o.Date || ""}</p>
+                    <p style="font-size:13px;margin-bottom:6px;"><strong>പേര്:</strong> ${o.Name || ""}</p>
+                    <p style="font-size:13px;margin-bottom:6px;"><strong>ഫോൺ:</strong> ${o.Phone || ""}</p>
+                    <p style="font-size:13px;margin-bottom:6px;"><strong>വിലാസം:</strong> ${o.Address || ""}</p>
+                    <p style="font-size:13px;margin-bottom:6px;"><strong>സ്റ്റാറ്റസ്:</strong> ${o.Status || "Pending"}</p>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;margin:12px 0;font-size:13px;">
+                        <strong>സാധനങ്ങൾ:</strong><br>${o.Items || ""}
+                    </div>
+                    <p style="font-size:16px;font-weight:800;">ആകെ തുക: ${o.Total || ""} <span style="font-size:12px;font-weight:500;">(${o.Payment || ""})</span></p>
+                </div>
+            `;
+
+            window.print();
+        }
+
         renderProducts();
     </script>
 
@@ -1172,9 +1509,14 @@
             const app = initializeApp(firebaseConfig);
             const db = getDatabase(app);
             const catalogRef = ref(db, "dalava_catalog_v2");
+            const ordersRef = ref(db, "dalava_orders");
 
             window.firebaseSaveCatalog = function(catalogData) {
                 set(catalogRef, catalogData).catch(err => console.error("Firebase write error:", err));
+            };
+
+            window.firebaseSaveOrders = function(ordersData) {
+                set(ordersRef, ordersData).catch(err => console.error("Firebase orders write error:", err));
             };
 
             onValue(catalogRef, (snapshot) => {
@@ -1191,6 +1533,18 @@
                 }
             }, (error) => {
                 console.error("Firebase read error:", error);
+            });
+
+            onValue(ordersRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    ordersList = Array.isArray(data) ? data : Object.values(data);
+                } else {
+                    ordersList = [];
+                }
+                renderAdminOrders();
+            }, (error) => {
+                console.error("Firebase orders read error:", error);
             });
         } catch (e) {
             console.error("Firebase init error:", e);
